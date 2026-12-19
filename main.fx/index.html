@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="IbraLearn – Learn something new every day. Lerne neue Sprachen in kurzen, spielerischen Lektionen – in deinem Tempo.">
+<meta name="application-name" content="IbraLearn">
+<meta name="theme-color" content="#05070b">
+<title>IbraLearn – Learn something new every day.</title>
+<link rel="icon" type="image/svg+xml" href="brand.svg">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button class="logo" id="logo" type="button" aria-label="IbraLearn Startseite">
+    <img class="brand-mark" src="brand.svg" alt="">
+    <span>IbraLearn</span>
+  </button>
+  <div class="right">
+    <span id="st" aria-live="polite"></span>
+    <button class="header-logout" id="out" type="button" hidden>Abmelden</button>
+    <button class="ic" id="theme" type="button" aria-label="Hell oder Dunkel">☀️</button>
+  </div>
+</header>
+<main id="v"></main>
+<div id="bar" hidden>
+  <div class="in">
+    <div id="msg" aria-live="polite"></div>
+    <button class="main" id="main" type="button">Prüfen</button>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
