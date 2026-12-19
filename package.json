@@ -1,0 +1,7 @@
+{
+  "name": "ibralearn",
+  "private": true,
+  "scripts": {
+    "start": "node main.fx/server.js"
+  }
+}

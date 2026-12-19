@@ -1,4 +1,4 @@
-const {createHash, createHmac, randomInt, timingSafeEqual} = require("node:crypto");
+const {createHash, createHmac, randomBytes, randomInt, timingSafeEqual} = require("node:crypto");
 const {createServer} = require("node:http");
 const {readFile} = require("node:fs/promises");
 const path = require("node:path");
@@ -109,21 +109,27 @@ async function sendCode(request, response) {
   }
 
   pendingCodes.set(email, {digest: digestCode(email, code), expiresAt: now + CODE_TTL_MS, attempts: 0});
+  const verificationToken=randomBytes(24).toString("base64url");
+  pendingCodes.set(`${email}:token`, verificationToken);
   emailSendTimes.set(email, now + RESEND_INTERVAL_MS);
   recent.push(now);
   ipSendTimes.set(ip, recent);
-  json(response, 200, {ok: true, message: "Der Code wurde versendet. Prüfe auch deinen Spam-Ordner."});
+  json(response, 200, {ok: true, verificationToken, message: "Der Code wurde versendet. Prüfe auch deinen Spam-Ordner."});
 }
 
 async function verifyCode(request, response) {
-  const {email: rawEmail, code: rawCode} = await readJson(request);
+  const {email: rawEmail, code: rawCode, verificationToken: suppliedToken} = await readJson(request);
   const email = normalizedEmail(rawEmail);
   const code = typeof rawCode === "string" ? rawCode.trim() : "";
   if (!/^\d{6}$/.test(code)) throw new HttpError(400, "Bitte gib den sechsstelligen Code ein.");
 
   const pending = pendingCodes.get(email);
+  if(!suppliedToken || suppliedToken!==pendingCodes.get(`${email}:token`)) {
+    throw new HttpError(400, "Bitte fordere zuerst einen neuen Code an.");
+  }
   if (!pending || pending.expiresAt <= Date.now()) {
     pendingCodes.delete(email);
+    pendingCodes.delete(`${email}:token`);
     throw new HttpError(400, "Der Code ist abgelaufen oder wurde nicht angefordert. Bitte fordere einen neuen an.");
   }
   const actual = digestCode(email, code);

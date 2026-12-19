@@ -67,7 +67,7 @@ const sh=a=>[...a].sort(()=>Math.random()-.5);
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f.,!?'’ ]/g,"").toLowerCase();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let users=ls.get("sw-users",{}),me=ls.get("sw-me",null),D=null,C=null,Lz=null,authMode="login",pendingEmail=null,Quiz=null;
+let users=ls.get("sw-users",{}),me=ls.get("sw-me",null),D=null,C=null,Lz=null,authMode="login",pendingEmail=null,verificationToken=null,Quiz=null;
 let theme=ls.get("sw-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"☀️":"🌙";ls.set("sw-theme",t)}setTheme(theme);
 async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent(s)))}}
@@ -127,6 +127,7 @@ function login(msg){authMode="login";pendingEmail=null;D=null;stats();bar(false)
 function setAuthMode(mode){
   authMode=mode;
   pendingEmail=null;
+  verificationToken=null;
   const registering=mode==="register";
   $("mode-in").classList.toggle("active",!registering);
   $("mode-in").setAttribute("aria-pressed",String(!registering));
@@ -152,15 +153,30 @@ async function postAuth(path,body){
   try{
     response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   }catch{
-    throw new Error("Der E‑Mail-Dienst ist nicht erreichbar. Starte den IbraLearn-Server und versuche es erneut.");
+    throw new Error("Der E‑Mail-Dienst ist nicht erreichbar. Öffne bitte die veröffentlichte IbraLearn-Website mit API-Unterstützung.");
+  }
+  const contentType=response.headers.get("content-type")||"";
+  if(!contentType.includes("application/json")){
+    if(location.hostname.endsWith(".github.io")){
+      throw new Error("GitHub Pages kann keine Bestätigungscodes versenden. Dafür muss IbraLearn mit einem API-Server geöffnet werden.");
+    }
+    throw new Error(`Der API-Server antwortet nicht mit JSON (HTTP ${response.status}). Bitte prüfe die Server-Konfiguration.`);
   }
   let result;
-  try{result=await response.json()}catch{throw new Error("Der Server hat eine ungültige Antwort gesendet.")}
-  if(!response.ok)throw new Error(result.error||"Die Anfrage ist fehlgeschlagen.");
+  try{result=await response.json()}catch{
+    throw new Error("Der API-Server hat ungültige JSON-Daten gesendet. Bitte prüfe die Server-Konfiguration.");
+  }
+  if(!response.ok){
+    if(response.status===401&&String(result.message||"").includes("Protected by Vercel Authentication")){
+      throw new Error("Vercel schützt diese Website noch mit einer Anmeldung. Die öffentliche Vercel-Adresse muss freigegeben werden.");
+    }
+    throw new Error(result.error||result.message||"Die Anfrage ist fehlgeschlagen.");
+  }
   return result;
 }
 async function requestCode(email){
-  await postAuth("/api/send-code",{email});
+  const result=await postAuth("/api/send-code",{email});
+  verificationToken=result.verificationToken||null;
   pendingEmail=email;
   $("verification-group").hidden=false;
   $("verification-code").required=true;
@@ -179,7 +195,8 @@ async function doReg(){
   if(pendingEmail!==email)return requestCode(email);
   const code=$("verification-code").value.trim();
   if(!/^\d{6}$/.test(code))return $("err").textContent="Bitte gib den sechsstelligen Code aus der E‑Mail ein.";
-  const result=await postAuth("/api/verify-code",{email,code});
+  if(!verificationToken)return $("err").textContent="Bitte fordere zuerst einen neuen Code an.";
+  const result=await postAuth("/api/verify-code",{email,code,verificationToken});
   if(!result.verified)return $("err").textContent="Die E‑Mail-Adresse konnte nicht bestätigt werden.";
   users[n]={h:await hash(p),email,data:{}};ls.set("sw-users",users);enter(n)}
 async function resendCode(){
@@ -499,6 +516,7 @@ document.addEventListener("input",ev=>{
   if(ev.target.id==="memory-repeat")updateRetention();
   if(ev.target.id==="email"&&pendingEmail&&ev.target.value.trim().toLowerCase()!==pendingEmail){
     pendingEmail=null;
+    verificationToken=null;
     $("email").readOnly=false;
     $("verification-group").hidden=true;
     $("verification-code").required=false;
