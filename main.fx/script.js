@@ -76,6 +76,35 @@ let theme=ls.get("sw-theme",matchMedia("(prefers-color-scheme: dark)").matches?"
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"☀️":"🌙";ls.set("sw-theme",t)}setTheme(theme);
 async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent(s)))}}
 const save=()=>{if(me){users[me].data=D;ls.set("sw-users",users)}};
+function saveActiveLesson(){
+  if(!me||!D||!Lz||!C)return;
+  D.activeLesson={
+    course:C,
+    li:Lz.li,
+    ex:Lz.ex,
+    q:Lz.q,
+    hearts:Lz.hearts,
+    xp:Lz.xp,
+    mode:Lz.mode
+  };
+  save();
+}
+function restoreActiveLesson(){
+  const active=D?.activeLesson;
+  if(!active||!LG[active.course])return false;
+  C=active.course;
+  path(C);
+  Lz={
+    li:active.li,
+    ex:active.ex,
+    q:active.q,
+    hearts:active.hearts,
+    xp:active.xp,
+    mode:active.mode
+  };
+  ren();
+  return true;
+}
 function say(t,l){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 function stats(){$("st").textContent=D?`🔥 ${D.streak}  ⭐ ${D.xp}`:"";$("out").hidden=!me}
 function bar(show,cls,msg,label,dis){const b=$("bar");b.hidden=!show;b.className=cls||"";$("msg").textContent=msg||"";$("main").textContent=label||"";$("main").disabled=!!dis}
@@ -196,7 +225,12 @@ function setAuthMode(mode){
   $("guest").hidden=mode==="reset";
   $("err").textContent="";
 }
-function enter(n){me=n;D=Object.assign({xp:0,streak:0,last:"",p:{}},users[n].data);ls.set("sw-me",n);home()}
+function enter(n){
+  me=n;
+  D=Object.assign({xp:0,streak:0,last:"",p:{}},users[n].data);
+  ls.set("sw-me",n);
+  if(!restoreActiveLesson())home();
+}
 function findUsersByEmail(email){const normalized=email.trim().toLowerCase();return Object.keys(users).filter(name=>users[name]?.email?.trim().toLowerCase()===normalized)}
 async function doLogin(){
   const identifier=$("un").value.trim();
@@ -621,18 +655,20 @@ function ren(){const e=Lz.ex[Lz.q],L=LG[C],k=e.k;Lz.sel=-1;Lz.mode="check";let b
     b=`<h2>Finde die Paare</h2><div class="pairs"><div class="opts">${e.Lw.map((x,i)=>`<button class="mt" data-l="${i}">${DE[x]}</button>`).join("")}</div><div class="opts">${e.Rw.map((x,i)=>`<button class="mt" data-r="${i}">${L.w[x]}</button>`).join("")}</div></div>`}
   $("v").innerHTML=ltop()+b;
   e.t==="match"?bar(false):bar(true,"","","Prüfen",true);
-  if(e.t==="listen")say(L.w[k],L.s);if(e.t==="type")$("ti").focus()}
+  if(e.t==="listen")say(L.w[k],L.s);if(e.t==="type")$("ti").focus();
+  saveActiveLesson()}
 function check(){if(!Lz||Lz.mode!=="check")return;const e=Lz.ex[Lz.q],L=LG[C],k=e.k;if(e.t!=="type"&&Lz.sel<0)return;let ok,right=e.t==="mc0"||e.t==="type"?L.w[k]:DE[k];
   if(e.t==="type")ok=norm($("ti").value)===norm(L.w[k]);
   else{ok=e.o[Lz.sel]===k;document.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;b.classList.remove("sel");if(e.o[i]===k)b.classList.add("ok");else if(i===Lz.sel)b.classList.add("bad")})}
   say(L.w[k],L.s);
   if(ok){Lz.xp+=10;bar(true,"ok","Richtig!","Weiter")}else{Lz.hearts--;$("hr").textContent="❤️ "+Lz.hearts;bar(true,"bad","Richtig wäre: "+right,"Weiter")}
-  Lz.mode="next"}
-function advance(){if(Lz.hearts<=0)return over();Lz.q++;Lz.q>=Lz.ex.length?finish():ren()}
-function over(){bar(false);$("v").innerHTML=`<div class="end"><div class="otto">😢</div><h1>Keine Herzen mehr</h1><p class="muted">Otto glaubt an dich. Versuch es nochmal!</p><button class="btn" data-les="${Lz.li}">Nochmal versuchen</button></div>`}
+  Lz.mode="next";
+  saveActiveLesson()}
+function advance(){if(Lz.hearts<=0)return over();Lz.q++;if(Lz.q>=Lz.ex.length)return finish();ren();saveActiveLesson()}
+function over(){delete D.activeLesson;save();bar(false);$("v").innerHTML=`<div class="end"><div class="otto">😢</div><h1>Keine Herzen mehr</h1><p class="muted">Otto glaubt an dich. Versuch es nochmal!</p><button class="btn" data-les="${Lz.li}">Nochmal versuchen</button></div>`}
 function finish(){bar(false);const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();
   if(D.last!==t){D.streak=D.last===y?D.streak+1:1;D.last=t}
-  D.xp+=Lz.xp;if(done(C)===Lz.li)D.p[C]=Lz.li+1;save();stats();
+  D.xp+=Lz.xp;if(done(C)===Lz.li)D.p[C]=Lz.li+1;delete D.activeLesson;save();stats();
   $("v").innerHTML=`<div class="end"><div class="otto">🎉</div><h1>Lektion geschafft!</h1><div class="big">+${Lz.xp} ⭐</div><p>Serie: 🔥 ${D.streak} ${D.streak===1?"Tag":"Tage"}</p><button class="btn" data-back>Weiter</button></div>`}
 function tryMatch(){if(!Lz||Lz.mode!=="check")return;const lesson=Lz,e=lesson.ex[lesson.q],L=LG[C];if(e.sl<0||e.sr<0)return;
   const a=document.querySelector(`[data-l="${e.sl}"]`),b=document.querySelector(`[data-r="${e.sr}"]`);
@@ -651,7 +687,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
   if(b.id==="quiz-next")return nextQuiz();
   if(b.id==="quiz-restart")return quizPage();
   if(b.id==="profile-home")return home();
-  if(b.id==="profile-logout"){me=null;ls.set("sw-me",null);return login()}
+  if(b.id==="profile-logout"){save();me=null;ls.set("sw-me",null);return login()}
   if(b.id==="profile-photo-button"){$("profile-photo-input").click();return}
   if(b.id==="profile-photo-remove"){
     delete users[me].avatar;
@@ -721,4 +757,6 @@ document.addEventListener("change",ev=>{
 });
 document.addEventListener("keydown",ev=>{if(ev.key!=="Enter")return;const i=ev.target.id;
   if(i==="ti"&&!$("main").disabled&&Lz.mode==="check")check()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveActiveLesson()});
+window.addEventListener("beforeunload",saveActiveLesson);
 if(me&&users[me])enter(me);else login();

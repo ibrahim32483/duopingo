@@ -59,4 +59,6 @@ Ohne diese Einstellungen kann die Webseite normal geöffnet werden. Nur der Vers
 
 Benutzerinformationen und Lernstände werden im lokalen Speicher des Browsers gespeichert. Es gibt keine automatische Synchronisierung zwischen verschiedenen Geräten.
 
+Eine laufende Lektion wird ebenfalls gespeichert. Nach dem Abmelden oder Schließen der Webseite wird beim nächsten Öffnen mit dem Konto dort weitergemacht, wo Du aufgehört hast.
+
 Die freiwillige Werbe-E-Mail-Einwilligung wird ebenfalls nur lokal gespeichert. Aktuell werden über diese Einstellung keine Werbe-E-Mails versendet. Für echten Versand wird eine serverseitige Empfängerliste benötigt.
