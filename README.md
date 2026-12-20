@@ -1,5 +1,5 @@
-# IbraLearn
+# Duopingo
 
-IbraLearn ist eine Sprachlern-Webseite mit Kursen, Lektionen, Quiz, Rang und Profil.
+Duopingo ist eine Sprachlern-Webseite mit Kursen, Lektionen, Quiz, Rang und Profil.
 
-**Website:** https://ibrahim32483.github.io/ibralearn/
+**Website:** https://ibrahim32483.github.io/duopingo/

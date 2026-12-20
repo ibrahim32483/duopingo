@@ -1,4 +1,4 @@
-name: Publish IbraLearn
+name: Publish Duopingo
 
 on:
   push:

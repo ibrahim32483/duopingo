@@ -94,9 +94,9 @@ async function sendCode(request, response) {
       body: JSON.stringify({
         from,
         to: [email],
-        subject: "Dein IbraLearn-Bestätigungscode",
-        text: `Dein IbraLearn-Bestätigungscode lautet: ${code}\n\nDer Code ist 10 Minuten gültig. Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#edf4ff;background:#05070b;padding:32px;border-radius:20px"><h1 style="color:#69a0ff">IbraLearn</h1><p>Dein Bestätigungscode lautet:</p><p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#69a0ff">${code}</p><p>Der Code ist 10 Minuten gültig. Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.</p><p style="color:#92a2b8">IbraLearn – Learn something new every day.</p></div>`
+        subject: "Dein Duopingo-Bestätigungscode",
+        text: `Dein Duopingo-Bestätigungscode lautet: ${code}\n\nDer Code ist 10 Minuten gültig. Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#edf4ff;background:#05070b;padding:32px;border-radius:20px"><h1 style="color:#69a0ff">Duopingo</h1><p>Dein Bestätigungscode lautet:</p><p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#69a0ff">${code}</p><p>Der Code ist 10 Minuten gültig. Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.</p><p style="color:#92a2b8">Duopingo – Learn something new every day.</p></div>`
       })
     });
   } catch {
@@ -207,5 +207,5 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`IbraLearn is available on port ${PORT}.`);
+  console.log(`Duopingo is available on port ${PORT}.`);
 });

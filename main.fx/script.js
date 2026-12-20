@@ -84,7 +84,7 @@ function login(msg){authMode="login";pendingEmail=null;D=null;stats();bar(false)
     <p class="eyebrow">LERNEN MIT LEICHTIGKEIT</p>
     <h1>Deine nächste Sprache beginnt mit einem Hallo.</h1>
     <p class="auth-lead">Kurze Lektionen, echte Fortschritte und ein guter Grund, morgen wiederzukommen.</p>
-    <p class="brand-slogan">IbraLearn – Learn something new every day.</p>
+    <p class="brand-slogan">Duopingo – Learn something new every day.</p>
     <div class="memory-preview" aria-label="Vorschau einer Englischlektion">
       <div class="lesson-card-top"><span class="lesson-tag">DEINE MINI-LEKTION</span><span class="lesson-count">01 <i>/</i> 04</span></div>
       <div class="lesson-question"><span class="lesson-flag">🇬🇧</span><span><small>ENGLISCH · LEKTION 1</small><strong>Wie sagt man „Hallo“?</strong></span></div>
@@ -153,12 +153,12 @@ async function postAuth(path,body){
   try{
     response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   }catch{
-    throw new Error("Der E‑Mail-Dienst ist nicht erreichbar. Öffne bitte die veröffentlichte IbraLearn-Website mit API-Unterstützung.");
+    throw new Error("Der E‑Mail-Dienst ist nicht erreichbar. Öffne bitte die veröffentlichte Duopingo-Website mit API-Unterstützung.");
   }
   const contentType=response.headers.get("content-type")||"";
   if(!contentType.includes("application/json")){
     if(location.hostname.endsWith(".github.io")){
-      throw new Error("GitHub Pages kann keine Bestätigungscodes versenden. Dafür muss IbraLearn mit einem API-Server geöffnet werden.");
+      throw new Error("GitHub Pages kann keine Bestätigungscodes versenden. Dafür muss Duopingo mit einem API-Server geöffnet werden.");
     }
     throw new Error(`Der API-Server antwortet nicht mit JSON (HTTP ${response.status}). Bitte prüfe die Server-Konfiguration.`);
   }
@@ -399,7 +399,7 @@ function profilePage(){
   const xp=D.xp||0,streak=D.streak||0;
   const courses=Object.values(D.p||{}).filter(Boolean).length;
   const user=escapeHTML(me||"Gast");
-  $("v").innerHTML=`<section class="app-page profile-page">${appNav("profile")}<div class="app-content"><div class="app-heading"><div><p class="eyebrow">DEIN KONTO</p><h1>Profil</h1></div></div><div class="profile-card"><div class="profile-avatar">${user.slice(0,1).toUpperCase()}</div><div><p>Angemeldet als</p><h2>${user}</h2><small>IbraLearn-Lernende:r</small></div></div><div class="profile-stats"><div><span>⭐</span><b>${xp}</b><small>Gesamt-XP</small></div><div><span>🔥</span><b>${streak}</b><small>Serientage</small></div><div><span>✓</span><b>${courses}</b><small>Kurse abgeschlossen</small></div></div><div class="profile-actions"><button class="btn alt" id="profile-home" type="button">Weiter lernen</button><button class="btn logout-btn" id="profile-logout" type="button">Abmelden</button></div></div></section>`;
+  $("v").innerHTML=`<section class="app-page profile-page">${appNav("profile")}<div class="app-content"><div class="app-heading"><div><p class="eyebrow">DEIN KONTO</p><h1>Profil</h1></div></div><div class="profile-card"><div class="profile-avatar">${user.slice(0,1).toUpperCase()}</div><div><p>Angemeldet als</p><h2>${user}</h2><small>Duopingo-Lernende:r</small></div></div><div class="profile-stats"><div><span>⭐</span><b>${xp}</b><small>Gesamt-XP</small></div><div><span>🔥</span><b>${streak}</b><small>Serientage</small></div><div><span>✓</span><b>${courses}</b><small>Kurse abgeschlossen</small></div></div><div class="profile-actions"><button class="btn alt" id="profile-home" type="button">Weiter lernen</button><button class="btn logout-btn" id="profile-logout" type="button">Abmelden</button></div></div></section>`;
 }
 function path(id){const L=LG[id];if(!L||!Array.isArray(L.w)||L.w.length!==8)return;Lz=null;C=id;stats();bar(false);const d=done(id);
   const icons=["👋","💧","🔁","🏆"];

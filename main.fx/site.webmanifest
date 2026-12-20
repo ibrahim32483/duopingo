@@ -1,7 +1,7 @@
 {
-  "name": "IbraLearn",
-  "short_name": "IbraLearn",
-  "description": "IbraLearn – Learn something new every day.",
+  "name": "Duopingo",
+  "short_name": "Duopingo",
+  "description": "Duopingo – Learn something new every day.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

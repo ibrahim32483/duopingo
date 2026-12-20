@@ -40,9 +40,9 @@ module.exports = async function handler(request, response) {
       body: JSON.stringify({
         from,
         to: [email],
-        subject: "Dein IbraLearn-Bestätigungscode",
-        text: `Dein IbraLearn-Bestätigungscode lautet: ${code}\n\nDer Code ist 10 Minuten gültig.`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:32px;background:#05070b;color:#edf4ff;border-radius:20px"><h1 style="color:#69a0ff">IbraLearn</h1><p>Dein Bestätigungscode lautet:</p><p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#69a0ff">${code}</p><p>Der Code ist 10 Minuten gültig.</p><p style="color:#92a2b8">IbraLearn – Learn something new every day.</p></div>`
+        subject: "Dein Duopingo-Bestätigungscode",
+        text: `Dein Duopingo-Bestätigungscode lautet: ${code}\n\nDer Code ist 10 Minuten gültig.`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:32px;background:#05070b;color:#edf4ff;border-radius:20px"><h1 style="color:#69a0ff">Duopingo</h1><p>Dein Bestätigungscode lautet:</p><p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#69a0ff">${code}</p><p>Der Code ist 10 Minuten gültig.</p><p style="color:#92a2b8">Duopingo – Learn something new every day.</p></div>`
       })
     });
   } catch {
