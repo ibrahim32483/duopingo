@@ -1814,12 +1814,56 @@ input::placeholder {
   height: 82px;
   flex: 0 0 82px;
   place-items: center;
+  overflow: hidden;
   border: 4px solid color-mix(in srgb, var(--pri) 30%, var(--line));
   border-radius: 50%;
   background: color-mix(in srgb, var(--pri) 12%, var(--card));
   color: var(--pri);
   font-size: 2.2rem;
   font-weight: 900;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-details {
+  min-width: 0;
+}
+
+.profile-photo-actions {
+  display: flex;
+  margin-top: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-photo-actions .btn {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 0.86rem;
+}
+
+.profile-remove-photo {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--bad);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--bad);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.profile-photo-status {
+  display: block;
+  min-height: 20px;
+  margin-top: 6px;
 }
 
 .profile-card p,

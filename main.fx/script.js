@@ -508,7 +508,62 @@ function profilePage(){
   const xp=D.xp||0,streak=D.streak||0;
   const courses=Object.values(D.p||{}).filter(Boolean).length;
   const user=escapeHTML(me||"Gast");
-  $("v").innerHTML=`<section class="app-page profile-page">${appNav("profile")}<div class="app-content"><div class="app-heading"><div><p class="eyebrow">DEIN KONTO</p><h1>Profil</h1></div></div><div class="profile-card"><div class="profile-avatar">${user.slice(0,1).toUpperCase()}</div><div><p>Angemeldet als</p><h2>${user}</h2><small>Duopingo-Lernende:r</small></div></div><div class="profile-stats"><div><span>⭐</span><b>${xp}</b><small>Gesamt-XP</small></div><div><span>🔥</span><b>${streak}</b><small>Serientage</small></div><div><span>✓</span><b>${courses}</b><small>Kurse abgeschlossen</small></div></div><div class="profile-actions"><button class="btn alt" id="profile-home" type="button">Weiter lernen</button><button class="btn logout-btn" id="profile-logout" type="button">Abmelden</button></div></div></section>`;
+  const avatar=users[me]?.avatar;
+  const avatarContent=avatar
+    ? `<img src="${escapeHTML(avatar)}" alt="Profilbild von ${user}">`
+    : user.slice(0,1).toUpperCase();
+  $("v").innerHTML=`<section class="app-page profile-page">${appNav("profile")}<div class="app-content"><div class="app-heading"><div><p class="eyebrow">DEIN KONTO</p><h1>Profil</h1></div></div><div class="profile-card"><div class="profile-avatar" id="profile-avatar">${avatarContent}</div><div class="profile-details"><p>Angemeldet als</p><h2>${user}</h2><small>Duopingo-Lernende:r</small><div class="profile-photo-actions"><button class="btn alt" id="profile-photo-button" type="button">Profilbild wählen</button><button class="profile-remove-photo" id="profile-photo-remove" type="button" ${avatar?"":"hidden"}>Bild entfernen</button></div><input id="profile-photo-input" type="file" accept="image/*" capture="user" hidden><small id="profile-photo-status" class="profile-photo-status" role="status" aria-live="polite"></small></div></div><div class="profile-stats"><div><span>⭐</span><b>${xp}</b><small>Gesamt-XP</small></div><div><span>🔥</span><b>${streak}</b><small>Serientage</small></div><div><span>✓</span><b>${courses}</b><small>Kurse abgeschlossen</small></div></div><div class="profile-actions"><button class="btn alt" id="profile-home" type="button">Weiter lernen</button><button class="btn logout-btn" id="profile-logout" type="button">Abmelden</button></div></div></section>`;
+}
+async function setProfilePhoto(file){
+  if(!file)return;
+  if(!file.type.startsWith("image/")){
+    $("profile-photo-status").textContent="Bitte wähle eine Bilddatei aus.";
+    return;
+  }
+  if(file.size>8*1024*1024){
+    $("profile-photo-status").textContent="Das Bild darf höchstens 8 MB groß sein.";
+    return;
+  }
+  $("profile-photo-status").textContent="Bild wird vorbereitet...";
+  const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error("Das Bild konnte nicht gelesen werden."));
+    reader.readAsDataURL(file);
+  }).catch(error=>{
+    $("profile-photo-status").textContent=error.message;
+    return null;
+  });
+  if(!dataUrl)return;
+  const image=await new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(new Error("Das Bildformat wird nicht unterstützt."));
+    img.src=dataUrl;
+  }).catch(error=>{
+    $("profile-photo-status").textContent=error.message;
+    return null;
+  });
+  if(!image)return;
+  const size=320;
+  const canvas=document.createElement("canvas");
+  canvas.width=size;
+  canvas.height=size;
+  const context=canvas.getContext("2d");
+  if(!context){
+    $("profile-photo-status").textContent="Das Profilbild konnte nicht verarbeitet werden.";
+    return;
+  }
+  const sourceSize=Math.min(image.naturalWidth,image.naturalHeight);
+  const sourceX=(image.naturalWidth-sourceSize)/2;
+  const sourceY=(image.naturalHeight-sourceSize)/2;
+  context.fillStyle="#0b1018";
+  context.fillRect(0,0,size,size);
+  context.drawImage(image,sourceX,sourceY,sourceSize,sourceSize,0,0,size,size);
+  const resized=canvas.toDataURL("image/jpeg",0.82);
+  users[me].avatar=resized;
+  ls.set("sw-users",users);
+  profilePage();
 }
 function path(id){const L=LG[id];if(!L||!Array.isArray(L.w)||L.w.length!==8)return;Lz=null;C=id;stats();bar(false);const d=done(id);
   const icons=["👋","💧","🔁","🏆"];
@@ -590,6 +645,13 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
   if(b.id==="quiz-restart")return quizPage();
   if(b.id==="profile-home")return home();
   if(b.id==="profile-logout"){me=null;ls.set("sw-me",null);return login()}
+  if(b.id==="profile-photo-button"){$("profile-photo-input").click();return}
+  if(b.id==="profile-photo-remove"){
+    delete users[me].avatar;
+    ls.set("sw-users",users);
+    profilePage();
+    return;
+  }
   if(d.quizAnswer!==undefined)return answerQuiz(d.quizAnswer);
   if(d.memoryRestart!==undefined)return startMemoryQuiz();
   if(d.memoryCheck==="true")return checkMemoryQuiz();
@@ -642,6 +704,9 @@ document.addEventListener("input",ev=>{
     $("auth-submit").textContent="Code anfordern";
     $("err").textContent="Die E‑Mail-Adresse wurde geändert. Fordere einen neuen Code an.";
   }
+});
+document.addEventListener("change",ev=>{
+  if(ev.target.id==="profile-photo-input")setProfilePhoto(ev.target.files?.[0]);
 });
 document.addEventListener("keydown",ev=>{if(ev.key!=="Enter")return;const i=ev.target.id;
   if(i==="ti"&&!$("main").disabled&&Lz.mode==="check")check()});
