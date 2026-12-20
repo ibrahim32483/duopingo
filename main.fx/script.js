@@ -67,7 +67,7 @@ const sh=a=>[...a].sort(()=>Math.random()-.5);
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f.,!?'’ ]/g,"").toLowerCase();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let users=ls.get("sw-users",{}),me=ls.get("sw-me",null),D=null,C=null,Lz=null,authMode="login",pendingEmail=null,verificationToken=null,Quiz=null;
+let users=ls.get("sw-users",{}),me=ls.get("sw-me",null),D=null,C=null,Lz=null,authMode="login",pendingEmail=null,verificationToken=null,resetEmail=null,resetVerificationToken=null,resetStage="email",Quiz=null;
 let theme=ls.get("sw-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"☀️":"🌙";ls.set("sw-theme",t)}setTheme(theme);
 async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent(s)))}}
@@ -103,31 +103,52 @@ function login(msg){authMode="login";pendingEmail=null;D=null;stats();bar(false)
     <h2 id="auth-title">Willkommen zurück</h2>
     <p class="muted" id="auth-description">Melde dich an und mach dort weiter, wo du aufgehört hast.</p>
     <form id="auth-form">
-      <label for="un">Dein Name</label>
-      <input id="un" name="username" autocomplete="username" placeholder="Zum Beispiel Alex" required minlength="2">
+      <div id="username-group">
+        <label id="username-label" for="un">Nutzername oder E‑Mail-Adresse</label>
+        <input id="un" name="username" autocomplete="username" placeholder="Nutzername oder name@beispiel.de" required>
+      </div>
       <div id="email-group" hidden>
         <label for="email">Deine E‑Mail-Adresse</label>
         <input id="email" name="email" type="email" autocomplete="email" placeholder="name@beispiel.de">
       </div>
-      <label for="pw">Passwort</label>
-      <input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Mindestens 4 Zeichen" required minlength="4">
+      <div id="password-group">
+        <label for="pw">Passwort</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Mindestens 4 Zeichen" required minlength="4">
+      </div>
       <div id="verification-group" hidden>
         <label for="verification-code">Bestätigungscode</label>
         <input id="verification-code" name="verification-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Sechsstelliger Code" maxlength="6" pattern="[0-9]{6}">
         <button class="resend-code" id="resend-code" type="button" hidden>Code erneut senden</button>
       </div>
+      <div id="reset-email-group" hidden>
+        <label for="reset-email">E‑Mail-Adresse deines Kontos</label>
+        <input id="reset-email" name="reset-email" type="email" autocomplete="email" placeholder="name@beispiel.de">
+      </div>
+      <div id="reset-code-group" hidden>
+        <label for="reset-code">Bestätigungscode</label>
+        <input id="reset-code" name="reset-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Sechsstelliger Code" maxlength="6" pattern="[0-9]{6}">
+        <button class="resend-code" id="resend-reset-code" type="button">Code erneut senden</button>
+      </div>
+      <div id="reset-password-group" hidden>
+        <label for="reset-password">Neues Passwort</label>
+        <input id="reset-password" name="reset-password" type="password" autocomplete="new-password" placeholder="Mindestens 4 Zeichen" minlength="4">
+      </div>
       <div class="err" id="err" role="alert" aria-live="polite">${msg||""}</div>
       <button class="btn auth-submit" id="auth-submit" type="submit">Anmelden</button>
     </form>
-    <div class="auth-divider"><span>oder</span></div>
+    <button class="auth-link" id="forgot-password" type="button">Passwort vergessen?</button>
+    <div class="auth-divider" id="auth-divider"><span>oder</span></div>
     <button class="btn alt guest-btn" id="guest" type="button">Ohne Konto als Gast starten <span aria-hidden="true">→</span></button>
-    <p class="muted fine-print">Dein Lernstand wird nur in diesem Browser gespeichert.</p>
+    <p class="muted fine-print">Dein Konto und Lernstand werden nur in diesem Browser gespeichert. Passwort zurücksetzen geht daher nur hier.</p>
   </div>
   </section>`}
 function setAuthMode(mode){
   authMode=mode;
   pendingEmail=null;
   verificationToken=null;
+  resetEmail=null;
+  resetVerificationToken=null;
+  resetStage="email";
   const registering=mode==="register";
   $("mode-in").classList.toggle("active",!registering);
   $("mode-in").setAttribute("aria-pressed",String(!registering));
@@ -136,6 +157,12 @@ function setAuthMode(mode){
   $("auth-title").textContent=registering?"Dein Lernabenteuer beginnt hier":"Willkommen zurück";
   $("auth-description").textContent=registering?"Erstelle dein Konto und speichere deinen Fortschritt.":"Melde dich an und mach dort weiter, wo du aufgehört hast.";
   $("auth-submit").textContent=registering?"Konto erstellen":"Anmelden";
+  $("username-group").hidden=false;
+  $("username-label").textContent=registering?"Dein Name":"Nutzername oder E‑Mail-Adresse";
+  $("un").required=true;
+  $("un").placeholder=registering?"Zum Beispiel Alex":"Nutzername oder name@beispiel.de";
+  $("password-group").hidden=false;
+  $("pw").required=true;
   $("pw").autocomplete=registering?"new-password":"current-password";
   $("email-group").hidden=!registering;
   $("email").required=registering;
@@ -144,10 +171,87 @@ function setAuthMode(mode){
   $("verification-code").required=false;
   $("verification-code").value="";
   $("resend-code").hidden=true;
+  $("reset-email-group").hidden=true;
+  $("reset-email").required=false;
+  $("reset-email").readOnly=false;
+  $("reset-email").value="";
+  $("reset-code-group").hidden=true;
+  $("reset-code").required=false;
+  $("reset-code").value="";
+  $("reset-password-group").hidden=true;
+  $("reset-password").required=false;
+  $("reset-password").value="";
+  $("forgot-password").hidden=registering||mode==="reset";
+  $("auth-divider").hidden=mode==="reset";
+  $("guest").hidden=mode==="reset";
   $("err").textContent="";
 }
 function enter(n){me=n;D=Object.assign({xp:0,streak:0,last:"",p:{}},users[n].data);ls.set("sw-me",n);home()}
-async function doLogin(){const n=$("un").value.trim();if(!users[n]||!users[n].h||users[n].h!==await hash($("pw").value))return $("err").textContent="Name oder Passwort stimmt nicht.";enter(n)}
+function findUsersByEmail(email){const normalized=email.trim().toLowerCase();return Object.keys(users).filter(name=>users[name]?.email?.trim().toLowerCase()===normalized)}
+async function doLogin(){
+  const identifier=$("un").value.trim();
+  const username=users[identifier]?identifier:Object.keys(users).find(name=>users[name]?.email?.toLowerCase()===identifier.toLowerCase());
+  if(!username||!users[username].h||users[username].h!==await hash($("pw").value))return $("err").textContent="Nutzername/E-Mail-Adresse oder Passwort stimmt nicht.";
+  enter(username)
+}
+function startPasswordReset(){
+  setAuthMode("reset");
+  $("auth-title").textContent="Passwort zurücksetzen";
+  $("auth-description").textContent="Gib die E‑Mail-Adresse deines Kontos ein. Wir senden dir einen Bestätigungscode.";
+  $("auth-submit").textContent="Code anfordern";
+  $("username-group").hidden=true;
+  $("un").required=false;
+  $("password-group").hidden=true;
+  $("pw").required=false;
+  $("reset-email-group").hidden=false;
+  $("reset-email").required=true;
+}
+async function requestPasswordReset(){
+  const email=$("reset-email").value.trim().toLowerCase();
+  if(!email)return $("err").textContent="Bitte gib deine E‑Mail-Adresse ein.";
+  const matchingUsers=findUsersByEmail(email);
+  if(!matchingUsers.length)return $("err").textContent="Für diese E‑Mail-Adresse wurde in diesem Browser kein Konto gefunden.";
+  if(matchingUsers.length>1)return $("err").textContent="Mit dieser E‑Mail-Adresse sind mehrere Konten verknüpft. Bitte melde dich mit deinem Nutzernamen an.";
+  const result=await postAuth("/api/send-code",{email});
+  resetEmail=email;
+  resetVerificationToken=result.verificationToken||null;
+  resetStage="verify";
+  $("reset-email").readOnly=true;
+  $("reset-code-group").hidden=false;
+  $("reset-code").required=true;
+  $("reset-code").focus();
+  $("reset-password-group").hidden=false;
+  $("reset-password").required=true;
+  $("auth-submit").textContent="Passwort ändern";
+  $("err").textContent="Der Code wurde versendet. Prüfe auch deinen Spam-Ordner.";
+}
+async function resendPasswordResetCode(){
+  if(!resetEmail)return;
+  $("resend-reset-code").disabled=true;
+  try{
+    const result=await postAuth("/api/send-code",{email:resetEmail});
+    resetVerificationToken=result.verificationToken||null;
+    $("reset-code").value="";
+    $("err").textContent="Ein neuer Code wurde versendet.";
+  }catch(error){$("err").textContent=error.message}
+  finally{$("resend-reset-code").disabled=false}
+}
+async function completePasswordReset(){
+  const code=$("reset-code").value.trim(),password=$("reset-password").value;
+  if(!/^\d{6}$/.test(code))return $("err").textContent="Bitte gib den sechsstelligen Code aus der E‑Mail ein.";
+  if(password.length<4)return $("err").textContent="Das neue Passwort muss mindestens 4 Zeichen lang sein.";
+  if(!resetEmail||!resetVerificationToken)return $("err").textContent="Bitte fordere zuerst einen neuen Code an.";
+  const result=await postAuth("/api/verify-code",{email:resetEmail,code,verificationToken:resetVerificationToken});
+  if(!result.verified)return $("err").textContent="Der Code konnte nicht bestätigt werden.";
+  const [username]=findUsersByEmail(resetEmail);
+  if(!username)return $("err").textContent="Das Konto wurde in diesem Browser nicht gefunden.";
+  users[username].h=await hash(password);
+  ls.set("sw-users",users);
+  setAuthMode("login");
+  $("un").value=resetEmail;
+  $("pw").value="";
+  $("err").textContent="Passwort geändert. Melde dich jetzt mit deiner E‑Mail-Adresse und dem neuen Passwort an.";
+}
 async function postAuth(path,body){
   let response;
   try{
@@ -192,6 +296,7 @@ async function doReg(){
   if(n.length<2||p.length<4)return $("err").textContent="Name: mind. 2 Zeichen, Passwort: mind. 4.";
   if(users[n]||n==="Gast")return $("err").textContent="Diesen Namen gibt es schon.";
   if(!email)return $("err").textContent="Bitte gib deine E‑Mail-Adresse ein.";
+  if(findUsersByEmail(email).length)return $("err").textContent="Für diese E‑Mail-Adresse gibt es bereits ein Konto.";
   if(pendingEmail!==email)return requestCode(email);
   const code=$("verification-code").value.trim();
   if(!/^\d{6}$/.test(code))return $("err").textContent="Bitte gib den sechsstelligen Code aus der E‑Mail ein.";
@@ -486,7 +591,9 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
   if(d.memoryCheck==="true")return checkMemoryQuiz();
   if(d.memoryStart!==undefined)return startMemoryQuiz();
   if(b.id==="mode-in")return setAuthMode("login");if(b.id==="mode-reg")return setAuthMode("register");
+  if(b.id==="forgot-password")return startPasswordReset();
   if(b.id==="resend-code")return resendCode();
+  if(b.id==="resend-reset-code")return resendPasswordResetCode();
   if(b.id==="guest"){if(!users.Gast){users.Gast={h:null,data:{}};ls.set("sw-users",users)}return enter("Gast")}
   if(b.id==="out"){me=null;ls.set("sw-me",null);return login()}
   if(b.id==="logo")return me?home():login();
@@ -506,7 +613,13 @@ document.addEventListener("submit",async ev=>{
   if(ev.target.id!=="auth-form")return;
   ev.preventDefault();
   $("auth-submit").disabled=true;
-  try{if(authMode==="register")await doReg();else await doLogin()}
+  try{
+    if(authMode==="register")await doReg();
+    else if(authMode==="reset"){
+      if(resetStage==="email")await requestPasswordReset();
+      else await completePasswordReset();
+    }else await doLogin();
+  }
   catch(error){$("err").textContent=error.message}
   finally{$("auth-submit").disabled=false}
 });
