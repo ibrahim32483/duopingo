@@ -14,6 +14,17 @@ function normalizedEmail(value) {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
 
+function normalizedSender(value) {
+  if (typeof value !== "string") return null;
+  const sender = value.trim();
+  if (!sender || /[\r\n]/.test(sender)) return null;
+
+  const match = sender.match(/(?:^|<)([^<>\s]+@[^<>\s]+\.[^<>\s]+)>?$/);
+  if (!match) return null;
+
+  return sender;
+}
+
 module.exports = async function handler(request, response) {
   if (request.method !== "POST") return json(response, 405, {error: "Diese Methode wird nicht unterstützt."});
 
@@ -21,9 +32,12 @@ module.exports = async function handler(request, response) {
   if (!email) return json(response, 400, {error: "Bitte gib eine gültige E-Mail-Adresse ein."});
 
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!apiKey || !from) {
+  const from = normalizedSender(process.env.EMAIL_FROM);
+  if (!apiKey) {
     return json(response, 503, {error: "Der E-Mail-Versand ist noch nicht eingerichtet."});
+  }
+  if (!from) {
+    return json(response, 503, {error: "Der E-Mail-Absender ist ungültig. Bitte prüfe EMAIL_FROM."});
   }
 
   const secret = process.env.VERIFICATION_SECRET || apiKey;
@@ -50,7 +64,13 @@ module.exports = async function handler(request, response) {
   }
 
   if (!resendResponse.ok) {
-    return json(response, 502, {error: "Der Code konnte nicht versendet werden. Bitte prüfe den Absender."});
+    let resendError = "";
+    try {
+      const details = await resendResponse.json();
+      resendError = details?.message || details?.error || "";
+    } catch {}
+    console.error(`Resend rejected an email request (HTTP ${resendResponse.status})${resendError ? `: ${resendError}` : "."}`);
+    return json(response, 502, {error: "Der Code konnte nicht versendet werden. Bitte prüfe den Resend-Absender."});
   }
 
   const expiresAt = Date.now() + 10 * 60 * 1000;

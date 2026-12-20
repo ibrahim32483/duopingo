@@ -53,6 +53,15 @@ function normalizedEmail(value) {
   return email;
 }
 
+function normalizedSender(value) {
+  if (typeof value !== "string") return null;
+  const sender = value.trim();
+  if (!sender || /[\r\n]/.test(sender)) return null;
+
+  const match = sender.match(/(?:^|<)([^<>\s]+@[^<>\s]+\.[^<>\s]+)>?$/);
+  return match ? sender : null;
+}
+
 function rateLimit(email, ip, now) {
   const emailNextAllowed = emailSendTimes.get(email) || 0;
   if (now < emailNextAllowed) {
@@ -74,9 +83,12 @@ async function sendCode(request, response) {
   const {email: rawEmail} = await readJson(request);
   const email = normalizedEmail(rawEmail);
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!apiKey || !from) {
+  const from = normalizedSender(process.env.EMAIL_FROM);
+  if (!apiKey) {
     throw new HttpError(503, "Der E‑Mail-Versand ist noch nicht eingerichtet. Bitte Resend und die Absenderadresse konfigurieren.");
+  }
+  if (!from) {
+    throw new HttpError(503, "Der E‑Mail-Absender ist ungültig. Bitte EMAIL_FROM als Adresse oder „Name <adresse@domain.de>“ konfigurieren.");
   }
 
   const now = Date.now();
@@ -104,8 +116,13 @@ async function sendCode(request, response) {
   }
 
   if (!resendResponse.ok) {
-    console.error(`Resend rejected an email request (HTTP ${resendResponse.status}).`);
-    throw new HttpError(502, "Der Bestätigungscode konnte gerade nicht versendet werden. Prüfe die Resend-Absenderadresse und versuche es erneut.");
+    let resendError = "";
+    try {
+      const details = await resendResponse.json();
+      resendError = details?.message || details?.error || "";
+    } catch {}
+    console.error(`Resend rejected an email request (HTTP ${resendResponse.status})${resendError ? `: ${resendError}` : "."}`);
+    throw new HttpError(502, "Der Bestätigungscode konnte gerade nicht versendet werden. Prüfe den API-Key und die in Resend verifizierte Absenderadresse.");
   }
 
   pendingCodes.set(email, {digest: digestCode(email, code), expiresAt: now + CODE_TTL_MS, attempts: 0});
