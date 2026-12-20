@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Duopingo</string>
-    <string name="title_activity_main">Duopingo</string>
-    <string name="package_name">com.ibrahim32483.duopingo</string>
-    <string name="custom_url_scheme">com.ibrahim32483.duopingo</string>
-</resources>

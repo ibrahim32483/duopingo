@@ -67,7 +67,10 @@ const sh=a=>[...a].sort(()=>Math.random()-.5);
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f.,!?'’ ]/g,"").toLowerCase();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const AUTH_API_ORIGIN=window.Capacitor?.isNativePlatform?.()?"https://duopingo-brown.vercel.app":"";
+const AUTH_API_ORIGIN=(
+  window.Capacitor?.isNativePlatform?.() ||
+  location.hostname.endsWith(".github.io")
+) ? "https://duopingo-brown.vercel.app" : "";
 let users=ls.get("sw-users",{}),me=ls.get("sw-me",null),D=null,C=null,Lz=null,authMode="login",pendingEmail=null,verificationToken=null,resetEmail=null,resetVerificationToken=null,resetStage="email",Quiz=null;
 let theme=ls.get("sw-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"☀️":"🌙";ls.set("sw-theme",t)}setTheme(theme);

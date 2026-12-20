@@ -3,21 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node main.fx/server.js",
-    "cap:sync": "cap sync",
-    "cap:open:android": "cap open android",
-    "cap:open:ios": "cap open ios",
-    "android:debug": "cd android && ./gradlew assembleDebug",
-    "android:bundle": "cd android && ./gradlew bundleRelease"
-  },
-  "dependencies": {
-    "@capacitor/android": "^9.2.0",
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/ios": "^9.2.0",
-    "@capacitor/splash-screen": "^9.0.2",
-    "@capacitor/status-bar": "^9.0.2"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^9.2.0"
+    "start": "node main.fx/server.js"
   }
 }

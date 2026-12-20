@@ -1,58 +1,60 @@
 # Duopingo
 
-Duopingo ist eine Sprachlern-Webseite mit Kursen, Lektionen, Quiz, Rang und Profil.
+Duopingo ist eine kostenlose Webseite zum Lernen von Sprachen.
 
-**Website:** https://ibrahim32483.github.io/duopingo/
+Die aktuelle Version läuft unter:
 
-## E-Mail-Bestätigung
+**https://ibrahim32483.github.io/duopingo/**
 
-Für den Versand der Bestätigungscodes müssen diese Umgebungsvariablen gesetzt werden:
+## Was Duopingo bietet
 
-- `RESEND_API_KEY`: API-Key aus dem Resend-Dashboard.
-- `EMAIL_FROM`: Absenderadresse in Resend, zum Beispiel `Duopingo <noreply@deine-domain.de>`.
-- `VERIFICATION_SECRET`: optionaler eigener Schlüssel zum Signieren der Verifizierungstokens.
+- Verschiedene Sprachkurse
+- Kleine Lektionen und Quiz
+- Lernfortschritt und Rang
+- Ein einfaches Benutzerprofil
 
-Die Domain oder Adresse in `EMAIL_FROM` muss in Resend verifiziert sein. Beim lokalen Server können die Variablen über die Shell oder eine lokale Umgebung bereitgestellt werden.
+Duopingo läuft direkt im Browser. Es gibt keine kostenpflichtige App und keine Veröffentlichung in App Stores.
 
-## Android und iOS
+## Webseite lokal starten
 
-Die bestehende Web-App wird mit Capacitor als native App gebündelt. Die Website und App nutzen weiterhin dieselben Dateien in `main.fx/`; Code-Anfragen der nativen App laufen über die bestehende Vercel-API unter `https://duopingo-brown.vercel.app`. Die konfigurierte Android-/iOS-App-ID lautet `com.ibrahim32483.duopingo`; vor der ersten Store-Veröffentlichung prüfen, ob sie verfügbar ist, da sie danach nicht mehr geändert werden sollte.
-
-### Voraussetzungen
-
-- Node.js 24 oder neuer und npm.
-- Android: Android Studio mit Android SDK sowie ein Java/Gradle-fähiges Build-Setup.
-- iOS: macOS mit Xcode. iOS-Simulator, Signierung und App-Store-Upload sind nur auf macOS möglich.
-
-### Android lokal starten und bauen
+Du brauchst Node.js und npm.
 
 ```sh
 npm install
-npm run cap:sync
-npm run cap:open:android
+npm start
 ```
 
-In Android Studio kannst du auf einem Emulator/Gerät testen und unter **Build → Build APK(s)** ein APK oder unter **Build → Generate Signed Bundle / APK** ein signiertes Play-Store-AAB erstellen. `npm run android:debug` erstellt ein Debug-APK; ein Release-AAB muss mit deinem privaten Upload-Key signiert werden. Schlüssel und Passwörter gehören nicht ins Repository.
+Danach öffne in Deinem Browser:
 
-### iOS lokal starten und bauen
-
-Auf einem Mac:
-
-```sh
-npm install
-npm run cap:sync
-npm run cap:open:ios
+```text
+http://localhost:3000
 ```
 
-Xcode öffnet das iOS-Projekt. Dort müssen ein Apple-Developer-Team und die passende Signierung eingerichtet werden; anschließend kannst du im Simulator testen oder ein signiertes Archiv für App Store Connect erstellen. Für beide Stores brauchst du außerdem ein Entwicklerkonto, Store-Metadaten, Datenschutzerklärung und die erforderlichen Datenschutz-/Datenverwendungsangaben.
+## Projektstruktur
 
-### Icons, Splashscreen und Updates
+- `main.fx/` enthält die Webseite
+- `main.fx/server.js` startet den lokalen Webserver
+- `assets/` enthält Bilder und andere gemeinsame Dateien
+- `.github/workflows/pages.yml` veröffentlicht die Webseite über GitHub Pages
 
-Die nativen Projekte verwenden die Marke aus `assets/logo.svg`. Nach Änderungen an `main.fx/` oder Capacitor-Plugins `npm run cap:sync` ausführen. App-Icons und Splashscreens lassen sich bei Bedarf neu erzeugen:
+## E-Mail-Bestätigung einrichten
 
-```sh
-npx --yes --package @capacitor/assets capacitor-assets generate --ios --android --assetPath assets --iconBackgroundColor '#0a2a58' --splashBackgroundColor '#05070b' --logoSplashTargetWidth 600
-(cd main.fx && npx --yes --package @capacitor/assets capacitor-assets generate --pwa --assetPath ../assets --pwaManifestPath site.webmanifest)
+Die E-Mail-Funktion ist optional. Wenn Du sie nutzen möchtest, lege diese Werte in einer lokalen `.env`-Datei oder in den Einstellungen Deines Hosting-Angebots fest:
+
+- `RESEND_API_KEY`: Dein API-Key von Resend
+- `EMAIL_FROM`: Deine verifizierte Absenderadresse
+- `VERIFICATION_SECRET`: Ein langes, zufälliges eigenes Passwort
+
+Du kannst auch [.env.example](.env.example) als Vorlage verwenden.
+
+Beispiel für `EMAIL_FROM`:
+
+```text
+Duopingo <noreply@deine-domain.de>
 ```
 
-Die App speichert Konten und Lernstände wie die Website weiterhin im lokalen Speicher des jeweiligen Geräts. Es gibt derzeit kein gemeinsames Konto-Backend zur Synchronisierung zwischen Geräten.
+Ohne diese Einstellungen kann die Webseite normal geöffnet werden. Nur der Versand von E-Mail-Bestätigungscodes funktioniert dann nicht.
+
+## Speicherung
+
+Benutzerinformationen und Lernstände werden im lokalen Speicher des Browsers gespeichert. Es gibt keine automatische Synchronisierung zwischen verschiedenen Geräten.
