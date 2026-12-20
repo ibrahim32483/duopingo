@@ -2,6 +2,7 @@ const {createHash, createHmac, randomBytes, randomInt, timingSafeEqual} = requir
 const {createServer} = require("node:http");
 const {readFile} = require("node:fs/promises");
 const path = require("node:path");
+const {applyApiCors} = require("../lib/api-cors");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
@@ -168,6 +169,7 @@ const MIME_TYPES = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
   ".webmanifest": "application/manifest+json; charset=utf-8"
 };
 
@@ -201,6 +203,12 @@ const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, "http://localhost");
     if (url.pathname === "/api/send-code" || url.pathname === "/api/verify-code") {
+      applyApiCors(request, response);
+      if (request.method === "OPTIONS") {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
       if (request.method !== "POST") throw new HttpError(405, "Diese Methode wird nicht unterstützt.");
       if (url.pathname === "/api/send-code") await sendCode(request, response);
       else await verifyCode(request, response);

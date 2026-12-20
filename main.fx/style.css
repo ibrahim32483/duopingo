@@ -2065,10 +2065,10 @@ input::placeholder {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1160px) {
   header,
   main {
-    width: min(100% - 24px, 600px);
+    width: min(100% - 24px, 960px);
     max-width: 100%;
   }
 
@@ -2103,35 +2103,46 @@ input::placeholder {
   }
 
   .learn-nav:not(.course-nav) {
-    position: sticky;
+    position: fixed;
     z-index: 4;
-    top: 68px;
+    top: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 50%;
+    width: min(calc(100vw - 24px), 480px);
+    transform: translateX(-50%);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 14px;
-    padding: 6px;
+    gap: 5px;
+    margin: 0;
+    padding: 7px;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    box-shadow: 0 12px 36px rgb(0 0 0 / 28%);
     backdrop-filter: blur(10px);
   }
 
   .learn-nav:not(.course-nav) .learn-nav-item {
-    min-height: 46px;
-    padding: 6px 4px;
+    min-height: 52px;
+    padding: 5px 3px;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
+    flex-direction: column;
+    border-radius: 13px;
   }
 
   .learn-nav:not(.course-nav) .learn-nav-item span {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     font-size: 1rem;
   }
 
   .learn-nav:not(.course-nav) .learn-nav-item b {
-    font-size: .62rem;
+    font-size: .65rem;
+  }
+
+  main {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom));
   }
 
   .dashboard-heading {

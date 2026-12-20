@@ -1,0 +1,19 @@
+{
+  "appId": "com.ibrahim32483.duopingo",
+  "appName": "Duopingo",
+  "webDir": "main.fx",
+  "backgroundColor": "#05070b",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#05070b",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#05070b",
+      "overlaysWebView": false
+    }
+  }
+}

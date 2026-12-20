@@ -1,4 +1,5 @@
 const {createHmac, timingSafeEqual} = require("node:crypto");
+const {applyApiCors, handleApiOptions} = require("../lib/api-cors");
 
 function json(response, status, body) {
   response.status(status).setHeader("Cache-Control", "no-store").json(body);
@@ -9,6 +10,8 @@ function sign(value, secret) {
 }
 
 module.exports = async function handler(request, response) {
+  if (request.method === "OPTIONS") return handleApiOptions(request, response);
+  applyApiCors(request, response);
   if (request.method !== "POST") return json(response, 405, {error: "Diese Methode wird nicht unterstützt."});
 
   const {email, code, verificationToken} = request.body || {};
