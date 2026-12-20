@@ -119,6 +119,10 @@ function login(msg){authMode="login";pendingEmail=null;D=null;stats();bar(false)
         <label for="pw">Passwort</label>
         <input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Mindestens 4 Zeichen" required minlength="4">
       </div>
+      <label class="auth-consent" id="marketing-consent" hidden>
+        <input id="marketing-opt-in" name="marketing-opt-in" type="checkbox">
+        <span>Ich möchte gelegentlich Neuigkeiten und Werbung zu Duopingo per E‑Mail erhalten. Das ist freiwillig und kann jederzeit beendet werden.</span>
+      </label>
       <div id="verification-group" hidden>
         <label for="verification-code">Bestätigungscode</label>
         <input id="verification-code" name="verification-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Sechsstelliger Code" maxlength="6" pattern="[0-9]{6}">
@@ -171,6 +175,8 @@ function setAuthMode(mode){
   $("email-group").hidden=!registering;
   $("email").required=registering;
   $("email").readOnly=false;
+  $("marketing-consent").hidden=!registering;
+  $("marketing-opt-in").checked=false;
   $("verification-group").hidden=true;
   $("verification-code").required=false;
   $("verification-code").value="";
@@ -307,7 +313,7 @@ async function doReg(){
   if(!verificationToken)return $("err").textContent="Bitte fordere zuerst einen neuen Code an.";
   const result=await postAuth("/api/verify-code",{email,code,verificationToken});
   if(!result.verified)return $("err").textContent="Die E‑Mail-Adresse konnte nicht bestätigt werden.";
-  users[n]={h:await hash(p),email,data:{}};ls.set("sw-users",users);enter(n)}
+  users[n]={h:await hash(p),email,marketingOptIn:$("marketing-opt-in").checked,data:{}};ls.set("sw-users",users);enter(n)}
 async function resendCode(){
   if(!pendingEmail)return;
   $("resend-code").disabled=true;
@@ -509,10 +515,11 @@ function profilePage(){
   const courses=Object.values(D.p||{}).filter(Boolean).length;
   const user=escapeHTML(me||"Gast");
   const avatar=users[me]?.avatar;
+  const marketingOptIn=users[me]?.marketingOptIn===true;
   const avatarContent=avatar
     ? `<img src="${escapeHTML(avatar)}" alt="Profilbild von ${user}">`
     : user.slice(0,1).toUpperCase();
-  $("v").innerHTML=`<section class="app-page profile-page">${appNav("profile")}<div class="app-content"><div class="app-heading"><div><p class="eyebrow">DEIN KONTO</p><h1>Profil</h1></div></div><div class="profile-card"><div class="profile-avatar" id="profile-avatar">${avatarContent}</div><div class="profile-details"><p>Angemeldet als</p><h2>${user}</h2><small>Duopingo-Lernende:r</small><div class="profile-photo-actions"><button class="btn alt" id="profile-photo-button" type="button">Profilbild wählen</button><button class="profile-remove-photo" id="profile-photo-remove" type="button" ${avatar?"":"hidden"}>Bild entfernen</button></div><input id="profile-photo-input" type="file" accept="image/*" capture="user" hidden><small id="profile-photo-status" class="profile-photo-status" role="status" aria-live="polite"></small></div></div><div class="profile-stats"><div><span>⭐</span><b>${xp}</b><small>Gesamt-XP</small></div><div><span>🔥</span><b>${streak}</b><small>Serientage</small></div><div><span>✓</span><b>${courses}</b><small>Kurse abgeschlossen</small></div></div><div class="profile-actions"><button class="btn alt" id="profile-home" type="button">Weiter lernen</button><button class="btn logout-btn" id="profile-logout" type="button">Abmelden</button></div></div></section>`;
+  $("v").innerHTML=`<section class="app-page profile-page">${appNav("profile")}<div class="app-content"><div class="app-heading"><div><p class="eyebrow">DEIN KONTO</p><h1>Profil</h1></div></div><div class="profile-card"><div class="profile-avatar" id="profile-avatar">${avatarContent}</div><div class="profile-details"><p>Angemeldet als</p><h2>${user}</h2><small>Duopingo-Lernende:r</small><div class="profile-photo-actions"><button class="btn alt" id="profile-photo-button" type="button">Profilbild wählen</button><button class="profile-remove-photo" id="profile-photo-remove" type="button" ${avatar?"":"hidden"}>Bild entfernen</button></div><input id="profile-photo-input" type="file" accept="image/*" capture="user" hidden><small id="profile-photo-status" class="profile-photo-status" role="status" aria-live="polite"></small></div></div><label class="profile-email-consent"><input id="profile-marketing-opt-in" type="checkbox" ${marketingOptIn?"checked":""}><span><b>Werbe-E-Mails erhalten</b><small>Neuigkeiten und Angebote über Duopingo.</small></span></label><div class="profile-stats"><div><span>⭐</span><b>${xp}</b><small>Gesamt-XP</small></div><div><span>🔥</span><b>${streak}</b><small>Serientage</small></div><div><span>✓</span><b>${courses}</b><small>Kurse abgeschlossen</small></div></div><div class="profile-actions"><button class="btn alt" id="profile-home" type="button">Weiter lernen</button><button class="btn logout-btn" id="profile-logout" type="button">Abmelden</button></div></div></section>`;
 }
 async function setProfilePhoto(file){
   if(!file)return;
@@ -707,6 +714,10 @@ document.addEventListener("input",ev=>{
 });
 document.addEventListener("change",ev=>{
   if(ev.target.id==="profile-photo-input")setProfilePhoto(ev.target.files?.[0]);
+  if(ev.target.id==="profile-marketing-opt-in"){
+    users[me].marketingOptIn=ev.target.checked;
+    ls.set("sw-users",users);
+  }
 });
 document.addEventListener("keydown",ev=>{if(ev.key!=="Enter")return;const i=ev.target.id;
   if(i==="ti"&&!$("main").disabled&&Lz.mode==="check")check()});

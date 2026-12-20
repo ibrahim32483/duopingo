@@ -58,3 +58,5 @@ Ohne diese Einstellungen kann die Webseite normal geöffnet werden. Nur der Vers
 ## Speicherung
 
 Benutzerinformationen und Lernstände werden im lokalen Speicher des Browsers gespeichert. Es gibt keine automatische Synchronisierung zwischen verschiedenen Geräten.
+
+Die freiwillige Werbe-E-Mail-Einwilligung wird ebenfalls nur lokal gespeichert. Aktuell werden über diese Einstellung keine Werbe-E-Mails versendet. Für echten Versand wird eine serverseitige Empfängerliste benötigt.
