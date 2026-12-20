@@ -30,6 +30,24 @@
   --shadow: 0 18px 48px rgb(0 0 0 / 16%);
 }
 
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f8ff;
+  --card: #ffffff;
+  --ink: #18243a;
+  --muted: #66758c;
+  --line: #d8e2f1;
+  --pri: #3979dd;
+  --prid: #285fae;
+  --sun: #e5af39;
+  --sund: #b9821d;
+  --ok: #3979dd;
+  --okd: #285fae;
+  --bad: #d94350;
+  --badd: #b6313d;
+  --shadow: 0 18px 48px rgb(59 103 170 / 12%);
+}
+
 * {
   box-sizing: border-box;
 }

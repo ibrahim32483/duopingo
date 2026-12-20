@@ -73,7 +73,21 @@ const AUTH_API_ORIGIN=(
 ) ? "https://duopingo-brown.vercel.app" : "";
 let users=ls.get("sw-users",{}),me=ls.get("sw-me",null),D=null,C=null,Lz=null,authMode="login",pendingEmail=null,verificationToken=null,resetEmail=null,resetVerificationToken=null,resetStage="email",Quiz=null;
 let theme=ls.get("sw-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"☀️":"🌙";ls.set("sw-theme",t)}setTheme(theme);
+function setTheme(t){
+  theme=t;
+  document.documentElement.dataset.theme=t;
+  const button=$("theme");
+  const dark=t==="dark";
+  if(button){
+    button.textContent=dark?"☀️":"🌙";
+    button.setAttribute("aria-label",dark?"Helles Design aktivieren":"Dunkles Design aktivieren");
+    button.setAttribute("title",dark?"Helles Design":"Dunkles Design");
+  }
+  const themeMeta=document.querySelector('meta[name="theme-color"]');
+  if(themeMeta)themeMeta.content=dark?"#05070b":"#f4f8ff";
+  ls.set("sw-theme",t);
+}
+setTheme(theme);
 async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent(s)))}}
 const save=()=>{if(me){users[me].data=D;ls.set("sw-users",users)}};
 function saveActiveLesson(){
